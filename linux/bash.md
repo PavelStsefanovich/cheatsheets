@@ -28,6 +28,19 @@ source /etc/bash_completion
 source <(kubectl completion bash)
 complete -F __start_kubectl k
 
+# functions
+keep_screen_awake() {
+    local minutes="${1:-0}"
+    if [ "$minutes" -gt 0 ] 2>/dev/null; then
+    echo "Keeping screen awake for ${minutes} minute(s). Press Ctrl+C to stop."
+    systemd-inhibit --what=idle:sleep --who="keep_screen_awake" --why="User
+    requested" sleep $((minutes * 60))
+    else
+    echo "Keeping screen awake indefinitely. Press Ctrl+C to stop."
+    systemd-inhibit --what=idle:sleep --who="keep_screen_awake" --why="User requested" sleep infinity
+    fi
+}
+
 # aliases
 alias k=kubectl
 alias tg="terragrunt"
@@ -39,6 +52,7 @@ alias tro="terragrunt refresh"
 alias td="terragrunt destroy"
 alias tda="terragrunt destroy -auto-approve"
 alias ame="aws sts get-caller-identity"
+alias awake="keep_screen_awake"
 ```
 
 ## Command: find

@@ -21,6 +21,37 @@ function prompt {
 
 function list-utils { listmc (Get-Module UtilityFunctions) }
 
+function Keep-ScreenAwake {
+    [CmdletBinding()]
+    param(
+        [Parameter(Position = 0)]
+        [int]$Minutes = 0 # 0 = run until you press Ctrl+C
+    )
+
+    $wshell = New-Object -ComObject WScript.Shell
+
+    try {
+        if ($Minutes -gt 0) {
+            $endTime = (Get-Date).AddMinutes($Minutes)
+            Write-Host "Awake until $($endTime.ToString('HH:mm:ss')). Press Ctrl+C to early." -ForegroundColor DarkGray
+            while ((Get-Date) -lt $endTime) {
+                $wshell.SendKeys('{F15}')
+                Start-Sleep -Seconds 59
+            }
+        } else {
+            Write-Host "Awake indefinitely. Press Ctrl+C to stop." -ForegroundColor DarkGray
+            while ($true) {
+                $wshell.SendKeys('{F15}')
+                Start-Sleep -Seconds 59
+            }
+        }
+    }
+    finally {
+        [System.Runtime.InteropServices.Marshal]::ReleaseComObject($wshell) |
+        Out-Null
+        Write-Host "Awake OFF." -ForegroundColor DarkGray
+    }
+}
 
 
 # MODULES
@@ -60,6 +91,7 @@ write "STARTED ON:`t$(get-date -UFormat %c)`n"
 # SET ALIASES
 Set-Alias -Name npp -Value "C:\Program Files\Notepad++\notepad++.exe"
 Set-Alias -Name utils -Value list-utils
+Set-Alias -Name awake -Value Keep-ScreenAwake
 
 
 
