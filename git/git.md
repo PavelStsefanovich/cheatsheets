@@ -114,6 +114,71 @@ git branch -u origin/v1 v1
 git remote set-head origin -a 
 ```
 
+### Sparse checkout (partial clone)
+Use sparse checkout when you only need part of a large remote repository. Git 2.25+ supports **cone mode** (`--cone`), which is faster and matches top-level directories (and everything under them).
+
+#### Clone remote repo with only selected directories
+`--filter=blob:none` avoids downloading file blobs you are not checking out yet (partial clone). Omit it if your Git host or policy does not support partial clones.
+
+```bash
+# clone without populating the working tree yet; enable sparse checkout
+git clone --filter=blob:none --sparse <remote_repo_url>
+cd <repo_dir>
+
+# cone mode: keep only these paths (directories at repo root or nested paths)
+git sparse-checkout set <dir1> <dir2>/subfolder
+
+# example: only apps/web and docs from a monorepo
+# git sparse-checkout set apps/web docs
+```
+
+If the repo is already cloned normally, turn on sparse checkout and shrink the working tree:
+
+```bash
+cd <repo_dir>
+git sparse-checkout init --cone
+git sparse-checkout set <dir1> <dir2>
+```
+
+Non-cone mode (arbitrary path patterns) — use only when cone mode is too coarse:
+
+```bash
+git sparse-checkout init --no-cone
+git sparse-checkout set '/*' '!/unwanted-top-level' '/wanted/**'
+```
+
+#### Add more directories later
+Cone mode (typical):
+
+```bash
+cd <repo_dir>
+git sparse-checkout add <another_dir>
+# multiple paths in one command:
+# git sparse-checkout add tools scripts/extra
+```
+
+Non-cone mode (same command; arguments are patterns instead of directories):
+
+```bash
+git sparse-checkout add '<path/pattern>'
+```
+
+After `add`, new paths appear in the working tree; pull/merge as usual (`git pull`, `git fetch` + `git merge`).
+
+#### Check out the full repository
+Disable sparse checkout and populate the entire tree from the current commit:
+
+```bash
+cd <repo_dir>
+git sparse-checkout disable
+```
+
+To list what is currently included (cone or non-cone):
+
+```bash
+git sparse-checkout list
+```
+
 
 ## HISTORY OPERATIONS
 
